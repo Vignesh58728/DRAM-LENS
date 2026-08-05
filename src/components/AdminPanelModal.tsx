@@ -1,15 +1,19 @@
 import React, { useState, useRef } from 'react';
-import { type PortfolioItem, type ServiceItem, verifyAdminPassword, setAdminPassword } from '../services/photoStore';
+import { type PortfolioItem, type ServiceItem, type BlogPostItem, type InquiryItem, verifyAdminPassword, setAdminPassword } from '../services/photoStore';
 
 interface AdminPanelModalProps {
   isOpen: boolean;
   onClose: () => void;
   portfolio: PortfolioItem[];
   services: ServiceItem[];
+  blogPosts?: BlogPostItem[];
+  inquiries?: InquiryItem[];
   onAddPhoto: (photo: Omit<PortfolioItem, 'id'>) => void;
   onUpdatePhoto: (id: string, updatedFields: Partial<PortfolioItem>) => void;
   onDeletePhoto: (id: string) => void;
   onUpdateServiceCover: (serviceId: string, imageUrl: string) => void;
+  onUpdateBlogPostCover?: (blogId: string, imageUrl: string) => void;
+  onDeleteInquiry?: (id: string) => void;
   onResetAll: () => void;
 }
 
@@ -18,16 +22,20 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   onClose,
   portfolio,
   services,
+  blogPosts = [],
+  inquiries = [],
   onAddPhoto,
   onUpdatePhoto,
   onDeletePhoto,
   onUpdateServiceCover,
+  onUpdateBlogPostCover,
+  onDeleteInquiry,
   onResetAll
 }) => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [passwordInput, setPasswordInput] = useState<string>('');
   const [authError, setAuthError] = useState<string>('');
-  const [activeTab, setActiveTab] = useState<'portfolio' | 'services' | 'settings'>('portfolio');
+  const [activeTab, setActiveTab] = useState<'portfolio' | 'services' | 'blogs' | 'inquiries' | 'settings'>('portfolio');
 
   // Form states for adding photo
   const [newTitle, setNewTitle] = useState('');
@@ -100,6 +108,21 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
       const dataUrl = event.target?.result as string;
       onUpdateServiceCover(serviceId, dataUrl);
       showToast('Service cover photo updated!');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleBlogFileUpload = (blogId: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const dataUrl = event.target?.result as string;
+      if (onUpdateBlogPostCover) {
+        onUpdateBlogPostCover(blogId, dataUrl);
+        showToast('Blog post photo updated successfully!');
+      }
     };
     reader.readAsDataURL(file);
   };
@@ -246,7 +269,32 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                 }`}
               >
                 <span className="material-symbols-outlined text-lg">photo_camera</span>
-                Service Cover Photos (9)
+                Service Covers (9)
+              </button>
+              <button
+                onClick={() => setActiveTab('blogs')}
+                className={`py-3 px-4 font-semibold text-xs uppercase tracking-wider border-b-2 flex items-center gap-2 transition-colors ${
+                  activeTab === 'blogs'
+                    ? 'border-amber-500 text-amber-400'
+                    : 'border-transparent text-neutral-400 hover:text-white'
+                }`}
+              >
+                <span className="material-symbols-outlined text-lg">newspaper</span>
+                Blog Covers (3)
+              </button>
+              <button
+                onClick={() => setActiveTab('inquiries')}
+                className={`py-3 px-4 font-semibold text-xs uppercase tracking-wider border-b-2 flex items-center gap-2 transition-colors relative ${
+                  activeTab === 'inquiries'
+                    ? 'border-amber-500 text-amber-400'
+                    : 'border-transparent text-neutral-400 hover:text-white'
+                }`}
+              >
+                <span className="material-symbols-outlined text-lg">inbox</span>
+                Customer Queries ({inquiries.length})
+                {inquiries.length > 0 && (
+                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping absolute top-2 right-2"></span>
+                )}
               </button>
               <button
                 onClick={() => setActiveTab('settings')}
@@ -473,6 +521,139 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       </div>
                     ))}
                   </div>
+                </div>
+              )}
+
+              {/* TAB 3: BLOG POST COVER PHOTOS */}
+              {activeTab === 'blogs' && (
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-base font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
+                      <span className="material-symbols-outlined">newspaper</span> Update Blog Post Cover Photos (3)
+                    </h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {blogPosts.map((blog) => (
+                      <div key={blog.id} className="bg-neutral-800/90 border border-neutral-700 rounded-xl p-4 space-y-3 flex flex-col justify-between">
+                        <div className="space-y-2">
+                          <div className="aspect-[4/3] rounded-lg overflow-hidden bg-neutral-900 relative">
+                            {blog.imageUrl ? (
+                              <img src={blog.imageUrl} alt={blog.title} className="w-full h-full object-cover" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-xs text-neutral-500">
+                                No Cover Image
+                              </div>
+                            )}
+                          </div>
+                          <h4 className="font-bold text-sm text-white line-clamp-2">{blog.title}</h4>
+                          <p className="text-xs text-neutral-400 line-clamp-2 mt-1">{blog.description}</p>
+                        </div>
+
+                        <div className="space-y-2 pt-2 border-t border-neutral-700">
+                          <div className="flex gap-2">
+                            <input
+                              type="text"
+                              value={blog.imageUrl || ''}
+                              onChange={(e) => onUpdateBlogPostCover && onUpdateBlogPostCover(blog.id, e.target.value)}
+                              placeholder="Image URL..."
+                              className="flex-1 px-2.5 py-1.5 bg-neutral-900 border border-neutral-700 rounded text-xs text-white"
+                            />
+                            <label className="px-2.5 py-1.5 bg-neutral-700 hover:bg-neutral-600 rounded text-xs font-semibold cursor-pointer flex items-center gap-1 transition-colors">
+                              <span className="material-symbols-outlined text-sm">file_upload</span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => handleBlogFileUpload(blog.id, e)}
+                                className="hidden"
+                              />
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 4: CUSTOMER INQUIRIES & MESSAGES */}
+              {activeTab === 'inquiries' && (
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-base font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
+                      <span className="material-symbols-outlined">inbox</span> Submitted Customer Queries ({inquiries.length})
+                    </h3>
+                  </div>
+
+                  {inquiries.length === 0 ? (
+                    <div className="bg-neutral-800/60 border border-neutral-700 rounded-xl p-12 text-center text-neutral-400">
+                      <span className="material-symbols-outlined text-5xl mb-3 text-neutral-500">mark_email_read</span>
+                      <p className="text-sm">No customer queries submitted yet.</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {inquiries.map((inq) => (
+                        <div key={inq.id} className="bg-neutral-800/90 border border-neutral-700 rounded-xl p-6 space-y-4 shadow-md">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-700 pb-3">
+                            <div>
+                              <h4 className="font-bold text-base text-amber-400">
+                                {inq.firstName} {inq.lastName}
+                              </h4>
+                              <p className="text-xs text-neutral-400">
+                                Submitted on: {new Date(inq.createdAt).toLocaleString()}
+                              </p>
+                            </div>
+                            {onDeleteInquiry && (
+                              <button
+                                onClick={() => {
+                                  if (confirm('Delete this inquiry record?')) {
+                                    onDeleteInquiry(inq.id);
+                                    showToast('Inquiry deleted');
+                                  }
+                                }}
+                                className="px-3 py-1.5 bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white border border-red-500/40 rounded text-xs font-semibold self-start sm:self-auto transition-colors flex items-center gap-1"
+                              >
+                                <span className="material-symbols-outlined text-sm">delete</span> Delete
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+                            <div className="bg-neutral-900/60 p-2.5 rounded border border-neutral-700/60">
+                              <span className="block text-neutral-500 font-medium mb-0.5">Phone Number</span>
+                              <a href={`tel:${inq.phone}`} className="text-amber-300 font-bold hover:underline">
+                                {inq.phone}
+                              </a>
+                            </div>
+
+                            <div className="bg-neutral-900/60 p-2.5 rounded border border-neutral-700/60">
+                              <span className="block text-neutral-500 font-medium mb-0.5">Email Address</span>
+                              <a href={`mailto:${inq.email}`} className="text-amber-300 font-bold hover:underline">
+                                {inq.email}
+                              </a>
+                            </div>
+
+                            <div className="bg-neutral-900/60 p-2.5 rounded border border-neutral-700/60">
+                              <span className="block text-neutral-500 font-medium mb-0.5">Required Service</span>
+                              <span className="text-white font-semibold">{inq.service}</span>
+                            </div>
+
+                            <div className="bg-neutral-900/60 p-2.5 rounded border border-neutral-700/60">
+                              <span className="block text-neutral-500 font-medium mb-0.5">Event Date</span>
+                              <span className="text-white font-semibold">{inq.eventDate || 'Not specified'}</span>
+                            </div>
+                          </div>
+
+                          {inq.message && (
+                            <div className="bg-neutral-900/80 p-3 rounded-lg border border-neutral-700/60 text-xs">
+                              <span className="block text-neutral-400 font-semibold mb-1">Customer Message / Requirements:</span>
+                              <p className="text-neutral-200 leading-relaxed whitespace-pre-wrap">{inq.message}</p>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 

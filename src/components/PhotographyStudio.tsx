@@ -3,22 +3,70 @@ import { usePhotoStore, type PortfolioItem } from '../services/photoStore';
 import { AdminPanelModal } from './AdminPanelModal';
 
 export const PhotographyStudio: React.FC = () => {
+  const [activePage, setActivePage] = useState<'home' | 'packages' | 'product'>('home');
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [isServicesDropdownOpen, setIsServicesDropdownOpen] = useState(false);
-  const [activePortfolioFilter, setActivePortfolioFilter] = useState<string>('All');
+  const activePortfolioFilter = 'All';
   const [isAdminOpen, setIsAdminOpen] = useState<boolean>(false);
   const [lightboxImage, setLightboxImage] = useState<PortfolioItem | null>(null);
+
+  const handleNavPage = (page: 'home' | 'packages' | 'product') => {
+    setActivePage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   // Connect to Photo Store with real-time BroadcastChannel sync
   const {
     portfolio,
     services,
+    blogPosts,
+    inquiries,
     addPhoto,
     updatePhoto,
     deletePhoto,
     updateServiceCover,
+    updateBlogPostCover,
+    addInquiry,
+    removeInquiry,
     resetAll
   } = usePhotoStore();
+
+  // Contact Form state
+  const [formFirstName, setFormFirstName] = useState('');
+  const [formLastName, setFormLastName] = useState('');
+  const [formEmail, setFormEmail] = useState('');
+  const [formPhone, setFormPhone] = useState('');
+  const [formService, setFormService] = useState('Candid Wedding Photography & Videography');
+  const [formEventDate, setFormEventDate] = useState('');
+  const [formMessage, setFormMessage] = useState('');
+  const [formConsent, setFormConsent] = useState(true);
+  const [formSubmitted, setFormSubmitted] = useState(false);
+
+  const handleInquirySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formFirstName.trim() || !formLastName.trim() || !formEmail.trim() || !formPhone.trim()) {
+      alert('Please fill in all required fields marked with *');
+      return;
+    }
+    addInquiry({
+      firstName: formFirstName,
+      lastName: formLastName,
+      email: formEmail,
+      phone: formPhone,
+      service: formService,
+      eventDate: formEventDate,
+      message: formMessage,
+      consent: formConsent
+    });
+    setFormSubmitted(true);
+    setFormFirstName('');
+    setFormLastName('');
+    setFormEmail('');
+    setFormPhone('');
+    setFormEventDate('');
+    setFormMessage('');
+    setTimeout(() => setFormSubmitted(false), 6000);
+  };
 
   const heroSlides = [
     {
@@ -84,7 +132,7 @@ export const PhotographyStudio: React.FC = () => {
       <nav className="bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-secondary sticky top-0 z-50 backdrop-blur-md bg-opacity-95">
         <div className="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop py-4 max-w-container-max mx-auto">
           {/* Logo */}
-          <div className="flex items-center gap-3 cursor-pointer py-1" onClick={scrollToTop}>
+          <div className="flex items-center gap-3 cursor-pointer py-1" onClick={() => handleNavPage('home')}>
             <img 
               src="/images/dreamlenz_logo.png" 
               alt="DreamLenz Photography" 
@@ -94,7 +142,16 @@ export const PhotographyStudio: React.FC = () => {
 
           {/* Navigation Links */}
           <div className="hidden md:flex items-center gap-8">
-            <a className="font-label-lg text-label-lg uppercase tracking-widest text-primary dark:text-primary-fixed border-b-2 border-primary pb-1" href="#home">Home</a>
+            <button 
+              onClick={() => handleNavPage('home')}
+              className={`font-label-lg text-label-lg uppercase tracking-widest transition-colors pb-1 ${
+                activePage === 'home' 
+                  ? 'text-primary dark:text-primary-fixed border-b-2 border-primary font-bold' 
+                  : 'text-on-surface-variant dark:text-surface-variant hover:text-primary'
+              }`}
+            >
+              Home
+            </button>
 
             {/* Services Dropdown in Navbar */}
             <div 
@@ -103,7 +160,10 @@ export const PhotographyStudio: React.FC = () => {
               onMouseLeave={() => setIsServicesDropdownOpen(false)}
             >
               <button 
-                onClick={() => setIsServicesDropdownOpen(!isServicesDropdownOpen)}
+                onClick={() => {
+                  handleNavPage('home');
+                  setIsServicesDropdownOpen(!isServicesDropdownOpen);
+                }}
                 className="font-label-lg text-label-lg uppercase tracking-widest text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors flex items-center gap-1 py-2"
               >
                 Services
@@ -118,7 +178,10 @@ export const PhotographyStudio: React.FC = () => {
                   {services.map((service) => (
                     <button
                       key={service.id}
-                      onClick={() => handleServiceClick(service.id)}
+                      onClick={() => {
+                        handleNavPage('home');
+                        handleServiceClick(service.id);
+                      }}
                       className="w-full text-left px-4 py-2.5 text-xs font-label-lg tracking-wider text-on-surface hover:bg-primary/10 hover:text-primary transition-colors flex items-center justify-between group/item"
                     >
                       <span>{service.title}</span>
@@ -128,8 +191,27 @@ export const PhotographyStudio: React.FC = () => {
               )}
             </div>
 
-            <a className="font-label-lg text-label-lg uppercase tracking-widest text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors" href="#portfolio">Portfolio</a>
-            <a className="font-label-lg text-label-lg uppercase tracking-widest text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors" href="#why-choose">Our Product</a>
+            <button 
+              onClick={() => handleNavPage('packages')}
+              className={`font-label-lg text-label-lg uppercase tracking-widest transition-colors pb-1 ${
+                activePage === 'packages' 
+                  ? 'text-primary dark:text-primary-fixed border-b-2 border-primary font-bold' 
+                  : 'text-on-surface-variant dark:text-surface-variant hover:text-primary'
+              }`}
+            >
+              Packages
+            </button>
+
+            <button 
+              onClick={() => handleNavPage('product')}
+              className={`font-label-lg text-label-lg uppercase tracking-widest transition-colors pb-1 ${
+                activePage === 'product' 
+                  ? 'text-primary dark:text-primary-fixed border-b-2 border-primary font-bold' 
+                  : 'text-on-surface-variant dark:text-surface-variant hover:text-primary'
+              }`}
+            >
+              Our Product
+            </button>
           </div>
 
           <div className="flex items-center gap-3">
@@ -140,7 +222,50 @@ export const PhotographyStudio: React.FC = () => {
         </div>
       </nav>
 
-      <main>
+      {activePage === 'packages' && (
+        <main className="bg-white min-h-[85vh] flex flex-col items-center justify-center text-center px-6 py-32 animate-fadeIn">
+          <div className="relative mb-8">
+            <div className="w-24 h-24 border-4 border-[#b59a5a]/20 border-t-[#b59a5a] rounded-full animate-spin"></div>
+            <div className="absolute inset-0 flex items-center justify-center text-[#b59a5a]">
+              <span className="material-symbols-outlined text-3xl animate-pulse">photo_camera</span>
+            </div>
+          </div>
+          <h1 className="font-['Playfair_Display'] text-4xl sm:text-5xl text-neutral-800 font-normal mb-4">Packages</h1>
+          <p className="text-neutral-500 font-body-md text-sm sm:text-base max-w-md mx-auto mb-10 leading-relaxed">
+            Loading DreamLenz Photography Packages & Collection Showcase...
+          </p>
+          <button 
+            onClick={() => handleNavPage('home')}
+            className="bg-[#b59a5a] text-white hover:bg-[#a38747] px-8 py-3.5 rounded text-xs font-bold uppercase tracking-widest transition-all shadow-md"
+          >
+            Back to Home
+          </button>
+        </main>
+      )}
+
+      {activePage === 'product' && (
+        <main className="bg-white min-h-[85vh] flex flex-col items-center justify-center text-center px-6 py-32 animate-fadeIn">
+          <div className="relative mb-8">
+            <div className="w-24 h-24 border-4 border-[#b59a5a]/20 border-t-[#b59a5a] rounded-full animate-spin"></div>
+            <div className="absolute inset-0 flex items-center justify-center text-[#b59a5a]">
+              <span className="material-symbols-outlined text-3xl animate-pulse">camera</span>
+            </div>
+          </div>
+          <h1 className="font-['Playfair_Display'] text-4xl sm:text-5xl text-neutral-800 font-normal mb-4">Our Product</h1>
+          <p className="text-neutral-500 font-body-md text-sm sm:text-base max-w-md mx-auto mb-10 leading-relaxed">
+            Loading Our Product Showcase & Premium Handcrafted Albums...
+          </p>
+          <button 
+            onClick={() => handleNavPage('home')}
+            className="bg-[#b59a5a] text-white hover:bg-[#a38747] px-8 py-3.5 rounded text-xs font-bold uppercase tracking-widest transition-all shadow-md"
+          >
+            Back to Home
+          </button>
+        </main>
+      )}
+
+      {activePage === 'home' && (
+        <main>
         {/* Hero Section */}
         <section id="home" className="relative h-[90vh] overflow-hidden flex items-center">
           <div className="absolute inset-0 z-0">
@@ -194,46 +319,328 @@ export const PhotographyStudio: React.FC = () => {
             ))}
           </div>
 
-          <div className="absolute bottom-12 right-margin-desktop hidden md:block z-20 pointer-events-none">
-            <div className="flex items-center gap-4 text-white/50 font-label-md tracking-widest uppercase">
-              <span className="w-12 h-px bg-white/20" />
-              <span>Scroll to Explore</span>
+        </section>
+
+        {/* Studio Philosophy / Introduction Section */}
+        <section className="py-20 px-margin-mobile md:px-margin-desktop bg-white text-on-surface">
+          <div className="max-w-4xl mx-auto text-center space-y-8">
+            {/* Gold Camera Icon Badge */}
+            <div className="w-14 h-14 bg-[#b59a5a] text-white rounded-lg mx-auto flex items-center justify-center shadow-md">
+              <span className="material-symbols-outlined text-3xl">photo_camera</span>
+            </div>
+
+            {/* Main Headline */}
+            <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl md:text-4xl leading-snug text-neutral-800 font-medium max-w-3xl mx-auto">
+              Photos speak volumes about not just that captured moment <br className="hidden md:block" />
+              but about that entire occasion
+            </h2>
+
+            {/* Two Column Paragraphs */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-neutral-600 font-body-md text-left text-sm md:text-base leading-relaxed pt-2">
+              <p>
+                The people who came together and the joy that was shared. Photography is a divine invention to mankind and the DreamLenz India team takes their craft seriously. Touted as one of the best photographers in Chennai, DreamLenz India offers
+              </p>
+              <p>
+                a variety of services like candid wedding photography, pre-wedding photography, classical dance photoshoots, family portrait photography, maternity photoshoots, kids photoshoots and alliance photography.
+              </p>
             </div>
           </div>
         </section>
 
-        {/* Portfolio Gallery Header */}
-        <section className="py-12 px-margin-mobile md:px-margin-desktop bg-surface max-w-container-max mx-auto text-center space-y-4">
-          <span className="font-label-md text-label-md uppercase tracking-[0.2em] text-primary">Mastery in Every Frame</span>
-          <h2 className="font-headline-xl text-headline-xl text-on-background">Portfolio Gallery</h2>
-          <div className="w-24 h-1 bg-primary-container mx-auto mt-4"></div>
+        {/* Featured Service Showcase Cards (3 Columns with 4x2 Mini Gallery Grid) */}
+        <section className="pb-20 pt-4 px-margin-mobile md:px-margin-desktop bg-white">
+          <div className="max-w-container-max mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+            {/* Card 1: Candid Wedding */}
+            <div className="bg-[#FAF8F5] border border-neutral-200/80 rounded-xl p-8 flex flex-col justify-between items-center text-center shadow-xs hover:shadow-md transition-all duration-300">
+              <div>
+                <h3 className="font-['Playfair_Display'] text-2xl text-neutral-800 font-medium mb-6 min-h-[64px] flex items-center justify-center leading-snug">
+                  Candid Wedding Photography &amp; Videography
+                </h3>
+                {/* 4x2 Thumbnail Grid (8 photos) */}
+                <div className="grid grid-cols-4 gap-1.5 mb-6">
+                  {[
+                    'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1544078751-58fee2d8a03b?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&fit=crop&w=300&q=80'
+                  ].map((src, i) => (
+                    <div key={i} className="aspect-square overflow-hidden rounded-xs bg-neutral-200">
+                      <img src={src} alt="Wedding thumbnail" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
+                    </div>
+                  ))}
+                </div>
+                <p className="text-neutral-600 font-body-md text-sm leading-relaxed mb-6 px-1">
+                  DreamLenz photographers have a unique eye for capturing tears, yawns, and laughter in great Indian weddings
+                </p>
+              </div>
+              <a href="#portfolio" className="inline-flex items-center gap-2 bg-[#b59a5a] text-white hover:bg-[#a38747] font-label-md text-xs uppercase tracking-widest px-6 py-3 rounded transition-all font-bold shadow-sm">
+                <span>VIEW PORTFOLIO</span>
+                <span className="material-symbols-outlined text-sm">arrow_forward</span>
+              </a>
+            </div>
+
+            {/* Card 2: Maternity Photoshoot */}
+            <div className="bg-[#FAF8F5] border border-neutral-200/80 rounded-xl p-8 flex flex-col justify-between items-center text-center shadow-xs hover:shadow-md transition-all duration-300">
+              <div>
+                <h3 className="font-['Playfair_Display'] text-2xl text-neutral-800 font-medium mb-6 min-h-[64px] flex items-center justify-center leading-snug">
+                  Maternity Photoshoot
+                </h3>
+                {/* 4x2 Thumbnail Grid (8 photos) */}
+                <div className="grid grid-cols-4 gap-1.5 mb-6">
+                  {[
+                    'https://images.unsplash.com/photo-1555252333-9f8e92e65df9?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=300&q=80'
+                  ].map((src, i) => (
+                    <div key={i} className="aspect-square overflow-hidden rounded-xs bg-neutral-200">
+                      <img src={src} alt="Maternity thumbnail" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
+                    </div>
+                  ))}
+                </div>
+                <p className="text-neutral-600 font-body-md text-sm leading-relaxed mb-6 px-1">
+                  Documenting a magical phase of parenthood is a happy and cherished moment at DreamLenz with quirky concepts.
+                </p>
+              </div>
+              <a href="#portfolio" className="inline-flex items-center gap-2 bg-[#b59a5a] text-white hover:bg-[#a38747] font-label-md text-xs uppercase tracking-widest px-6 py-3 rounded transition-all font-bold shadow-sm">
+                <span>VIEW PORTFOLIO</span>
+                <span className="material-symbols-outlined text-sm">arrow_forward</span>
+              </a>
+            </div>
+
+            {/* Card 3: Classical Dance Photography */}
+            <div className="bg-[#FAF8F5] border border-neutral-200/80 rounded-xl p-8 flex flex-col justify-between items-center text-center shadow-xs hover:shadow-md transition-all duration-300">
+              <div>
+                <h3 className="font-['Playfair_Display'] text-2xl text-neutral-800 font-medium mb-6 min-h-[64px] flex items-center justify-center leading-snug">
+                  Classical Dance Photography
+                </h3>
+                {/* 4x2 Thumbnail Grid (8 photos) */}
+                <div className="grid grid-cols-4 gap-1.5 mb-6">
+                  {[
+                    'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=300&q=80'
+                  ].map((src, i) => (
+                    <div key={i} className="aspect-square overflow-hidden rounded-xs bg-neutral-200">
+                      <img src={src} alt="Dance thumbnail" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
+                    </div>
+                  ))}
+                </div>
+                <p className="text-neutral-600 font-body-md text-sm leading-relaxed mb-6 px-1">
+                  DreamLenz carved a niche with their 15 plus years of experience honing their craft of classical dance photography in the city
+                </p>
+              </div>
+              <a href="#portfolio" className="inline-flex items-center gap-2 bg-[#b59a5a] text-white hover:bg-[#a38747] font-label-md text-xs uppercase tracking-widest px-6 py-3 rounded transition-all font-bold shadow-sm">
+                <span>VIEW PORTFOLIO</span>
+                <span className="material-symbols-outlined text-sm">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Second Row: 4 Column Cards (Kids, Alliance, Business, Family) */}
+          <div className="max-w-container-max mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+            {/* Card 1: Kids Portrait */}
+            <div className="bg-[#FAF8F5] border border-neutral-200/80 rounded-xl p-6 flex flex-col justify-between items-center text-center shadow-xs hover:shadow-md transition-all duration-300">
+              <div>
+                <h3 className="font-['Playfair_Display'] text-xl text-neutral-800 font-medium mb-6 min-h-[56px] flex items-center justify-center leading-snug">
+                  Kids Portrait Photoshoot
+                </h3>
+                {/* 4x2 Thumbnail Grid (8 photos) */}
+                <div className="grid grid-cols-4 gap-1.5 mb-6">
+                  {[
+                    'https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1555252333-9f8e92e65df9?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=300&q=80'
+                  ].map((src, i) => (
+                    <div key={i} className="aspect-square overflow-hidden rounded-xs bg-neutral-200">
+                      <img src={src} alt="Kids thumbnail" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
+                    </div>
+                  ))}
+                </div>
+                <p className="text-neutral-600 font-body-md text-xs leading-relaxed mb-6 px-1">
+                  The boundless energy of children and their sweet smiles are joyfully welcomed and captured at our exclusive studio floor
+                </p>
+              </div>
+              <a href="#portfolio" className="inline-flex items-center gap-1.5 bg-[#b59a5a] text-white hover:bg-[#a38747] font-label-md text-[11px] uppercase tracking-widest px-5 py-2.5 rounded transition-all font-bold shadow-sm">
+                <span>VIEW PORTFOLIO</span>
+                <span className="material-symbols-outlined text-xs">arrow_forward</span>
+              </a>
+            </div>
+
+            {/* Card 2: Alliance Photography */}
+            <div className="bg-[#FAF8F5] border border-neutral-200/80 rounded-xl p-6 flex flex-col justify-between items-center text-center shadow-xs hover:shadow-md transition-all duration-300">
+              <div>
+                <h3 className="font-['Playfair_Display'] text-xl text-neutral-800 font-medium mb-6 min-h-[56px] flex items-center justify-center leading-snug">
+                  Alliance Photography
+                </h3>
+                {/* 4x2 Thumbnail Grid (8 photos) */}
+                <div className="grid grid-cols-4 gap-1.5 mb-6">
+                  {[
+                    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=300&q=80'
+                  ].map((src, i) => (
+                    <div key={i} className="aspect-square overflow-hidden rounded-xs bg-neutral-200">
+                      <img src={src} alt="Alliance thumbnail" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
+                    </div>
+                  ))}
+                </div>
+                <p className="text-neutral-600 font-body-md text-xs leading-relaxed mb-6 px-1">
+                  First impressions are best created with the right angles that accentuate the person's features well
+                </p>
+              </div>
+              <a href="#portfolio" className="inline-flex items-center gap-1.5 bg-[#b59a5a] text-white hover:bg-[#a38747] font-label-md text-[11px] uppercase tracking-widest px-5 py-2.5 rounded transition-all font-bold shadow-sm">
+                <span>VIEW PORTFOLIO</span>
+                <span className="material-symbols-outlined text-xs">arrow_forward</span>
+              </a>
+            </div>
+
+            {/* Card 3: Business Portrait Photography */}
+            <div className="bg-[#FAF8F5] border border-neutral-200/80 rounded-xl p-6 flex flex-col justify-between items-center text-center shadow-xs hover:shadow-md transition-all duration-300">
+              <div>
+                <h3 className="font-['Playfair_Display'] text-xl text-neutral-800 font-medium mb-6 min-h-[56px] flex items-center justify-center leading-snug">
+                  Business Portrait Photography
+                </h3>
+                {/* 4x2 Thumbnail Grid (8 photos) */}
+                <div className="grid grid-cols-4 gap-1.5 mb-6">
+                  {[
+                    'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1573496799652-408c2ac9fe98?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1556157382-97eda2d62296?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1573497019236-17f8177b81e8?auto=format&fit=crop&w=300&q=80'
+                  ].map((src, i) => (
+                    <div key={i} className="aspect-square overflow-hidden rounded-xs bg-neutral-200">
+                      <img src={src} alt="Business thumbnail" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
+                    </div>
+                  ))}
+                </div>
+                <p className="text-neutral-600 font-body-md text-xs leading-relaxed mb-6 px-1">
+                  Business portraits call for a minimalistic but a powerful shot that highlights the feeling of administration
+                </p>
+              </div>
+              <a href="#portfolio" className="inline-flex items-center gap-1.5 bg-[#b59a5a] text-white hover:bg-[#a38747] font-label-md text-[11px] uppercase tracking-widest px-5 py-2.5 rounded transition-all font-bold shadow-sm">
+                <span>VIEW PORTFOLIO</span>
+                <span className="material-symbols-outlined text-xs">arrow_forward</span>
+              </a>
+            </div>
+
+            {/* Card 4: Family Portrait Photography */}
+            <div className="bg-[#FAF8F5] border border-neutral-200/80 rounded-xl p-6 flex flex-col justify-between items-center text-center shadow-xs hover:shadow-md transition-all duration-300">
+              <div>
+                <h3 className="font-['Playfair_Display'] text-xl text-neutral-800 font-medium mb-6 min-h-[56px] flex items-center justify-center leading-snug">
+                  Family Portrait Photography
+                </h3>
+                {/* 4x2 Thumbnail Grid (8 photos) */}
+                <div className="grid grid-cols-4 gap-1.5 mb-6">
+                  {[
+                    'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1555252333-9f8e92e65df9?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&w=300&q=80'
+                  ].map((src, i) => (
+                    <div key={i} className="aspect-square overflow-hidden rounded-xs bg-neutral-200">
+                      <img src={src} alt="Family thumbnail" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
+                    </div>
+                  ))}
+                </div>
+                <p className="text-neutral-600 font-body-md text-xs leading-relaxed mb-6 px-1">
+                  It feels heartwarming to look at the changes and additions of a family's life journey through portraits
+                </p>
+              </div>
+              <a href="#portfolio" className="inline-flex items-center gap-1.5 bg-[#b59a5a] text-white hover:bg-[#a38747] font-label-md text-[11px] uppercase tracking-widest px-5 py-2.5 rounded transition-all font-bold shadow-sm">
+                <span>VIEW PORTFOLIO</span>
+                <span className="material-symbols-outlined text-xs">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* Why Choose Us Section */}
+        <section id="why-choose" className="py-24 px-margin-mobile md:px-margin-desktop bg-white border-t border-neutral-100">
+          <div className="max-w-container-max mx-auto text-center">
+            <h2 className="font-['Playfair_Display'] text-3xl sm:text-4xl text-neutral-800 font-normal mb-16">
+              Why Choose Us?
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {/* Feature 1: Creative Team */}
+              <div className="bg-white border border-neutral-200/60 rounded-xl p-10 flex flex-col items-center text-center shadow-xs hover:shadow-md transition-all duration-300">
+                <div className="text-[#b59a5a] mb-6">
+                  <span className="material-symbols-outlined text-4xl">auto_awesome</span>
+                </div>
+                <h3 className="font-['Playfair_Display'] text-2xl text-neutral-800 font-normal mb-4">
+                  Creative Team
+                </h3>
+                <p className="text-neutral-500 font-body-md text-sm leading-relaxed max-w-xs">
+                  Every member has a keen eye and carries the DreamLenz aesthetic, and hence no moment goes amiss
+                </p>
+              </div>
+
+              {/* Feature 2: Professional Approach */}
+              <div className="bg-white border border-neutral-200/60 rounded-xl p-10 flex flex-col items-center text-center shadow-xs hover:shadow-md transition-all duration-300">
+                <div className="text-[#b59a5a] mb-6">
+                  <span className="material-symbols-outlined text-4xl">style</span>
+                </div>
+                <h3 className="font-['Playfair_Display'] text-2xl text-neutral-800 font-normal mb-4">
+                  Professional Approach
+                </h3>
+                <p className="text-neutral-500 font-body-md text-sm leading-relaxed max-w-xs">
+                  In this happiness industry, we bring a structure to our work and take the pains of planning away from our customers
+                </p>
+              </div>
+
+              {/* Feature 3: Hand Holding */}
+              <div className="bg-white border border-neutral-200/60 rounded-xl p-10 flex flex-col items-center text-center shadow-xs hover:shadow-md transition-all duration-300">
+                <div className="text-[#b59a5a] mb-6">
+                  <span className="material-symbols-outlined text-4xl">eco</span>
+                </div>
+                <h3 className="font-['Playfair_Display'] text-2xl text-neutral-800 font-normal mb-4">
+                  Hand Holding
+                </h3>
+                <p className="text-neutral-500 font-body-md text-sm leading-relaxed max-w-xs">
+                  It matters a bit more if what you think is exactly what we plan to provide, the feeling is sweet right? Come, experience this with us
+                </p>
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* Portfolio Bento Section (DYNAMICALLY UPDATED BY ADMIN) */}
-        <section id="portfolio" className="bg-inverse-surface py-section-padding">
+        <section id="portfolio" className="bg-[#121212] py-20">
           <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
-            <div className="flex flex-col md:flex-row justify-between items-end mb-12 border-b border-secondary pb-6">
-              <div>
-                <h3 className="font-headline-lg text-headline-lg text-surface-container-lowest">Recent Photoshoots</h3>
-                <p className="text-xs text-neutral-400 mt-1">Live updated gallery curated by our lead photographer</p>
-              </div>
-              
-              {/* Category Filter Buttons */}
-              <div className="flex flex-wrap gap-3 md:gap-5 mt-4 md:mt-0 font-label-lg text-label-lg uppercase text-surface-variant tracking-widest">
-                {['All', 'Wedding', 'Outdoor', 'Family', 'Maternity', 'Kids', 'Corporate', 'Artistic', 'Portrait'].map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setActivePortfolioFilter(cat)}
-                    className={`transition-colors pb-1 text-xs md:text-sm ${
-                      activePortfolioFilter === cat 
-                        ? 'text-primary-fixed border-b-2 border-primary-fixed font-bold' 
-                        : 'hover:text-primary-fixed'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
+            <div className="text-center mb-12">
+              <h2 className="font-['Playfair_Display'] text-3xl sm:text-4xl text-white font-normal">Recent Photoshoots</h2>
             </div>
 
             {/* Bento / Dynamic Grid with Admin Updated Photos */}
@@ -293,55 +700,45 @@ export const PhotographyStudio: React.FC = () => {
           </div>
         </section>
 
-        {/* Specialized Services Showcase (9 Services with Admin Photo Support) */}
-        <section id="services" className="py-section-padding bg-surface-container-low">
-          <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
-            <div className="text-center mb-16 max-w-2xl mx-auto">
-              <span className="text-primary font-label-lg uppercase tracking-[0.2em] block mb-3">Professional Services</span>
-              <h2 className="font-headline-lg text-headline-lg mb-4">Our Specialized Photography Services</h2>
-              <p className="text-on-surface-variant font-body-md">From timeless traditional ceremonies to fashion editorials and intimate family celebrations, explore our range of photography packages.</p>
+        {/* Our Recent Posts / Blog Section */}
+        <section id="blogs" className="py-24 px-margin-mobile md:px-margin-desktop bg-[#FAF8F5]">
+          <div className="max-w-container-max mx-auto">
+            <div className="text-center mb-16">
+              <h2 className="font-['Playfair_Display'] text-3xl sm:text-4xl text-neutral-800 font-normal">
+                Our Recent Posts
+              </h2>
             </div>
 
-            {/* 9 Services Grid with Admin Image Updates */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {services.map((service) => (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {blogPosts.map((blog) => (
                 <div 
-                  key={service.id} 
-                  id={service.id}
-                  className="bg-white overflow-hidden group shadow-sm hover:shadow-xl rounded-xl border border-outline-variant/60 hover:border-primary transition-all duration-300 flex flex-col justify-between"
+                  key={blog.id} 
+                  className="bg-white border border-neutral-200/80 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between"
                 >
                   <div>
-                    <div className="aspect-[4/3] overflow-hidden relative bg-neutral-900 flex flex-col items-center justify-center text-center">
-                      {service.imageUrl ? (
-                        <img 
-                          src={service.imageUrl} 
-                          alt={service.title} 
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
-                        />
-                      ) : (
-                        <div className="p-4 flex flex-col items-center justify-center">
-                          <span className="material-symbols-outlined text-4xl text-primary mb-2 group-hover:scale-110 transition-transform">photo_camera</span>
-                          <span className="font-label-lg text-xs font-bold uppercase tracking-[0.2em] text-surface-variant">PHOTO SOON</span>
-                        </div>
-                      )}
+                    <div className="aspect-[4/3] overflow-hidden bg-neutral-100 relative group">
+                      <img 
+                        src={blog.imageUrl} 
+                        alt={blog.title} 
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                      />
                     </div>
-                    <div className="p-6">
-                      <h3 className="font-headline-sm text-headline-sm mb-2 text-on-surface font-bold">
-                        {service.title}
+                    <div className="p-8 text-center">
+                      <h3 className="font-['Playfair_Display'] text-lg sm:text-xl text-[#b59a5a] font-normal mb-4 leading-snug">
+                        {blog.title}
                       </h3>
-                      <p className="text-on-surface-variant text-body-md leading-relaxed mb-4">
-                        {service.description}
+                      <p className="text-neutral-600 font-body-md text-xs sm:text-sm leading-relaxed mb-6">
+                        {blog.description}
                       </p>
                     </div>
                   </div>
 
-                  <div className="px-6 pb-6 pt-0 border-t border-surface-container mt-auto flex items-center justify-between">
+                  <div className="pb-8 text-center mt-auto">
                     <a 
-                      href="#contact" 
-                      className="font-label-lg text-label-lg uppercase tracking-widest text-primary hover:text-primary/80 transition-colors flex items-center gap-2 group-hover:translate-x-1 transition-transform font-bold"
+                      href={blog.readMoreUrl || "#contact"} 
+                      className="text-[#b59a5a] hover:text-[#937b42] font-label-md text-xs font-bold uppercase tracking-widest inline-flex items-center gap-1 transition-colors"
                     >
-                      Book Session
-                      <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                      <span>READ MORE »</span>
                     </a>
                   </div>
                 </div>
@@ -350,65 +747,366 @@ export const PhotographyStudio: React.FC = () => {
           </div>
         </section>
 
-        {/* CTA Section */}
-        <section id="contact" className="py-section-padding bg-inverse-surface text-on-primary">
-          <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop text-center">
-            <h2 className="font-headline-xl text-headline-xl mb-8">Ready to tell your story?</h2>
-            <p className="font-body-lg text-body-lg mb-12 max-w-2xl mx-auto opacity-80">We are currently booking sessions for the upcoming season. Connect with us to design your bespoke photography experience.</p>
-            <div className="flex flex-col sm:flex-row justify-center gap-6">
-              <a href="#contact" className="bg-primary-container text-on-primary-container px-10 py-5 font-label-lg uppercase tracking-widest hover:brightness-110 transition-all rounded inline-block font-bold">
-                Book a Session
-              </a>
-              <a href="#contact" className="border border-white/20 px-10 py-5 font-label-lg uppercase tracking-widest hover:bg-white/10 transition-all rounded inline-block font-bold">
-                Request a Quote
-              </a>
+
+
+        {/* Contact Form & Google Map Section */}
+        <section id="contact" className="py-24 px-margin-mobile md:px-margin-desktop bg-white text-neutral-800 border-t border-neutral-200">
+          <div className="max-w-container-max mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            
+            {/* Left Column: Form (Submit your queries?) */}
+            <div className="lg:col-span-7 space-y-8">
+              <div>
+                <h2 className="font-['Playfair_Display'] text-3xl sm:text-4xl text-neutral-800 font-normal mb-2">
+                  Submit your queries?
+                </h2>
+              </div>
+
+              {formSubmitted && (
+                <div className="p-4 bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-lg text-sm flex items-center gap-3">
+                  <span className="material-symbols-outlined text-emerald-600 text-2xl">check_circle</span>
+                  <div>
+                    <p className="font-bold">Thank you for reaching out!</p>
+                    <p className="text-xs text-emerald-700">Your query has been submitted. We will contact you shortly.</p>
+                  </div>
+                </div>
+              )}
+
+              <form onSubmit={handleInquirySubmit} className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block font-['Playfair_Display'] text-sm text-neutral-800 mb-1.5">
+                      First Name <span className="text-amber-700">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formFirstName}
+                      onChange={(e) => setFormFirstName(e.target.value)}
+                      placeholder="e.g. Karthick"
+                      className="w-full px-4 py-3 bg-[#FAF8F5] border border-neutral-200 rounded text-sm text-neutral-800 placeholder-neutral-400 focus:outline-none focus:border-[#b59a5a]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-['Playfair_Display'] text-sm text-neutral-800 mb-1.5">
+                      Last Name <span className="text-amber-700">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formLastName}
+                      onChange={(e) => setFormLastName(e.target.value)}
+                      placeholder="e.g. Kumar"
+                      className="w-full px-4 py-3 bg-[#FAF8F5] border border-neutral-200 rounded text-sm text-neutral-800 placeholder-neutral-400 focus:outline-none focus:border-[#b59a5a]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block font-['Playfair_Display'] text-sm text-neutral-800 mb-1.5">
+                      Email Address <span className="text-amber-700">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={formEmail}
+                      onChange={(e) => setFormEmail(e.target.value)}
+                      placeholder="e.g. karthik@gmail.com"
+                      className="w-full px-4 py-3 bg-[#FAF8F5] border border-neutral-200 rounded text-sm text-neutral-800 placeholder-neutral-400 focus:outline-none focus:border-[#b59a5a]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-['Playfair_Display'] text-sm text-neutral-800 mb-1.5">
+                      Phone Number <span className="text-amber-700">*</span>
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      value={formPhone}
+                      onChange={(e) => setFormPhone(e.target.value)}
+                      placeholder="e.g. +919840984098"
+                      className="w-full px-4 py-3 bg-[#FAF8F5] border border-neutral-200 rounded text-sm text-neutral-800 placeholder-neutral-400 focus:outline-none focus:border-[#b59a5a]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block font-['Playfair_Display'] text-sm text-neutral-800 mb-1.5">
+                      Required Service <span className="text-amber-700">*</span>
+                    </label>
+                    <select
+                      value={formService}
+                      onChange={(e) => setFormService(e.target.value)}
+                      className="w-full px-4 py-3 bg-[#FAF8F5] border border-neutral-200 rounded text-sm text-neutral-800 focus:outline-none focus:border-[#b59a5a]"
+                    >
+                      <option value="Candid Wedding Photography & Videography">Candid Wedding Photography & Videography</option>
+                      <option value="Business Portrait Photography">Business Portrait Photography</option>
+                      <option value="Maternity Photoshoot">Maternity Photoshoot</option>
+                      <option value="Alliance Photography">Alliance Photography</option>
+                      <option value="Kids Photoshoot">Kids Photoshoot</option>
+                      <option value="Classical Dance Photography">Classical Dance Photography</option>
+                      <option value="Family Portrait Photography">Family Portrait Photography</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-['Playfair_Display'] text-sm text-neutral-800 mb-1.5">
+                      Event Date <span className="text-amber-700">*</span>
+                    </label>
+                    <input
+                      type="date"
+                      value={formEventDate}
+                      onChange={(e) => setFormEventDate(e.target.value)}
+                      className="w-full px-4 py-3 bg-[#FAF8F5] border border-neutral-200 rounded text-sm text-neutral-800 focus:outline-none focus:border-[#b59a5a]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-['Playfair_Display'] text-sm text-neutral-800 mb-1.5">
+                    Message <span className="text-amber-700">*</span>
+                  </label>
+                  <textarea
+                    rows={4}
+                    required
+                    value={formMessage}
+                    onChange={(e) => setFormMessage(e.target.value)}
+                    placeholder="event details or any special requirements?"
+                    className="w-full px-4 py-3 bg-[#FAF8F5] border border-neutral-200 rounded text-sm text-neutral-800 placeholder-neutral-400 focus:outline-none focus:border-[#b59a5a]"
+                  />
+                </div>
+
+                {/* Consent Checkbox */}
+                <div className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    id="consent"
+                    checked={formConsent}
+                    onChange={(e) => setFormConsent(e.target.checked)}
+                    className="mt-1 accent-[#b59a5a]"
+                  />
+                  <label htmlFor="consent" className="font-['Playfair_Display'] text-xs sm:text-sm text-neutral-700 leading-relaxed cursor-pointer">
+                    By submitting this form, you consent to being contacted via direct call, email, or WhatsApp message.
+                  </label>
+                </div>
+
+                {/* reCAPTCHA Badge */}
+                <div className="inline-flex items-center shadow-xs border border-neutral-200 rounded overflow-hidden">
+                  <div className="bg-[#1a73e8] text-white px-4 py-2.5 text-xs font-bold font-sans">
+                    protected by reCAPTCHA
+                  </div>
+                  <div className="bg-[#f1f3f4] px-3 py-2.5 flex items-center justify-center">
+                    <span className="material-symbols-outlined text-neutral-600 text-xl">sync</span>
+                  </div>
+                </div>
+
+                {/* Submit Button */}
+                <div>
+                  <button
+                    type="submit"
+                    className="w-full bg-[#b59a5a] text-white hover:bg-[#a38747] font-bold py-4 px-8 uppercase text-sm tracking-widest rounded transition-all duration-300 shadow-md"
+                  >
+                    SUBMIT
+                  </button>
+                </div>
+              </form>
             </div>
+
+            {/* Right Column: Google Map Embed & Contact Info */}
+            <div className="lg:col-span-5 space-y-8">
+              <div className="bg-[#FAF8F5] border border-neutral-200/80 rounded-2xl p-6 space-y-6 shadow-xs">
+                <h3 className="font-['Playfair_Display'] text-2xl text-neutral-800 font-normal">
+                  Find Our Studio
+                </h3>
+                
+                {/* Google Map Embed */}
+                <div className="w-full h-80 rounded-xl overflow-hidden shadow-inner border border-neutral-300 relative bg-neutral-200">
+                  <iframe
+                    title="DreamLenz Studio Location Map"
+                    src="https://maps.google.com/maps?q=Kattumavadi,Tamil+Nadu&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                    className="w-full h-full border-0"
+                    loading="lazy"
+                    allowFullScreen
+                  ></iframe>
+                </div>
+
+                <div className="space-y-4 pt-2 text-xs sm:text-sm text-neutral-700">
+                  <div className="flex items-start gap-3">
+                    <span className="material-symbols-outlined text-[#b59a5a] text-xl mt-0.5">location_on</span>
+                    <div>
+                      <p className="font-bold text-neutral-900">DreamLenz Photography Studio</p>
+                      <p className="text-neutral-600">Main Road, Kattumavadi, Tamil Nadu 614630</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <span className="material-symbols-outlined text-[#b59a5a] text-xl">call</span>
+                    <div>
+                      <p className="text-neutral-800 font-semibold">+91 63806 97758 / +91 96559 88397</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <span className="material-symbols-outlined text-[#b59a5a] text-xl">mail</span>
+                    <div>
+                      <p className="text-neutral-800 font-semibold">dreamlens@gmail.com</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
           </div>
         </section>
       </main>
+      )}
 
       {/* Footer */}
-      <footer className="bg-surface-container-highest dark:bg-inverse-surface border-t border-outline-variant dark:border-secondary">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-gutter px-margin-mobile md:px-margin-desktop py-section-padding max-w-container-max mx-auto">
-          <div className="space-y-6">
-            <img src="/images/dreamlenz_logo.png" alt="DreamLenz Photography" className="h-14 w-auto object-contain" />
-            <p className="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant leading-relaxed">
-              Premium editorial photography studio based in Chennai. Capturing timeless moments with artistic precision and professional mastery.
-            </p>
-            <button
-              onClick={() => setIsAdminOpen(true)}
-              className="text-xs text-amber-400 hover:underline flex items-center gap-1 font-semibold"
-            >
-              <span className="material-symbols-outlined text-sm">lock</span> Admin Portal Login
-            </button>
-          </div>
-          <div className="space-y-6">
-            <h4 className="font-label-lg uppercase tracking-widest text-on-surface">Quick Links</h4>
-            <ul className="space-y-4">
-              <li><a className="font-body-md text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors" href="#home">Home</a></li>
-              <li><a className="font-body-md text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors" href="#services">Specialized Services</a></li>
-              <li><a className="font-body-md text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors" href="#portfolio">Our Portfolio</a></li>
-              <li><a className="font-body-md text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors" href="#contact">Book Session</a></li>
-            </ul>
-          </div>
-          <div className="space-y-6">
-            <h4 className="font-label-lg uppercase tracking-widest text-on-surface">Our Services</h4>
-            <ul className="space-y-2 text-sm text-on-surface-variant dark:text-surface-variant">
-              <li>Wedding & Prewedding Shoot</li>
-              <li>Indoor & Outdoor Shoot</li>
-              <li>Baby & Birthday Shoot</li>
-              <li>Videography & Drone Films</li>
-              <li>Fashion & Ear Piercing Shoot</li>
-            </ul>
-          </div>
-          <div className="space-y-6">
-            <h4 className="font-label-lg uppercase tracking-widest text-on-surface">Newsletter</h4>
-            <p className="font-body-md text-on-surface-variant dark:text-surface-variant">Stay updated with our latest portfolio and news.</p>
-            <div className="flex flex-col gap-2">
-              <input className="bg-surface-container text-on-surface border-none p-3 focus:ring-1 focus:ring-primary rounded" placeholder="Email Address" type="email" />
-              <button className="bg-primary text-on-primary py-3 uppercase font-label-lg tracking-widest hover:bg-primary/90 transition-all rounded font-bold">Subscribe</button>
+      <footer className="bg-[#111111] text-white border-t border-neutral-800">
+        <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-16">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
+            {/* Column 1: Logo & Socials & Copyright */}
+            <div className="space-y-6 flex flex-col justify-between">
+              <div className="space-y-6">
+                <img src="/images/dreamlenz_logo.png" alt="DreamLenz Photography" className="h-16 w-auto object-contain" />
+                
+                {/* Social Icons Bar */}
+                <div className="flex items-center gap-2">
+                  <a href="https://instagram.com" target="_blank" rel="noreferrer" className="w-8 h-8 bg-[#b59a5a] text-black hover:bg-amber-400 transition-colors flex items-center justify-center rounded-xs text-sm">
+                    <span className="material-symbols-outlined text-base">photo_camera</span>
+                  </a>
+                  <a href="https://facebook.com" target="_blank" rel="noreferrer" className="w-8 h-8 bg-[#b59a5a] text-black hover:bg-amber-400 transition-colors flex items-center justify-center rounded-xs text-sm">
+                    <span className="material-symbols-outlined text-base">share</span>
+                  </a>
+                  <a href="https://youtube.com" target="_blank" rel="noreferrer" className="w-8 h-8 bg-[#b59a5a] text-black hover:bg-amber-400 transition-colors flex items-center justify-center rounded-xs text-sm">
+                    <span className="material-symbols-outlined text-base">play_circle</span>
+                  </a>
+                  <a href="mailto:dreamlens@gmail.com" className="w-8 h-8 bg-[#b59a5a] text-black hover:bg-amber-400 transition-colors flex items-center justify-center rounded-xs text-sm">
+                    <span className="material-symbols-outlined text-base">mail</span>
+                  </a>
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-4">
+                <p className="text-xs text-neutral-400 font-body-md leading-relaxed">
+                  Copyright © 2026. DreamLenz.<br />
+                  Professional Photography
+                </p>
+                <button
+                  onClick={() => setIsAdminOpen(true)}
+                  className="text-[11px] text-amber-500/80 hover:text-amber-400 flex items-center gap-1 font-semibold"
+                >
+                  <span className="material-symbols-outlined text-xs">lock</span> Admin Portal Login
+                </button>
+              </div>
+            </div>
+
+            {/* Column 2: Our Services */}
+            <div>
+              <h3 className="font-['Playfair_Display'] text-xl text-[#b59a5a] font-normal mb-4 pb-2 border-b border-neutral-800">
+                Our Services
+              </h3>
+              <ul className="space-y-2.5 text-xs text-neutral-300">
+                {[
+                  'Candid Wedding Photography & Videography',
+                  'Business Portrait Photography',
+                  'Maternity Photoshoot',
+                  'Alliance Photography',
+                  'Kids Photoshoot',
+                  'Classical Dance Photography',
+                  'Family Portrait Photography'
+                ].map((item, idx) => (
+                  <li key={idx} className="flex items-center gap-2 hover:text-[#b59a5a] transition-colors cursor-pointer">
+                    <span className="text-[#b59a5a] text-xs">›</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Column 3: Quick Links & Contact Info */}
+            <div className="space-y-6">
+              <div>
+                <h3 className="font-['Playfair_Display'] text-xl text-[#b59a5a] font-normal mb-4 pb-2 border-b border-neutral-800">
+                  Quick Links
+                </h3>
+                <ul className="space-y-2.5 text-xs text-neutral-300">
+                  <li className="flex items-center gap-2 hover:text-[#b59a5a] transition-colors cursor-pointer" onClick={() => handleNavPage('product')}>
+                    <span className="text-[#b59a5a] text-xs">›</span>
+                    <span>Our Product</span>
+                  </li>
+                  <li className="flex items-center gap-2 hover:text-[#b59a5a] transition-colors cursor-pointer" onClick={() => { handleNavPage('home'); setTimeout(() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }), 100); }}>
+                    <span className="text-[#b59a5a] text-xs">›</span>
+                    <span>Contact Us</span>
+                  </li>
+                  <li className="flex items-center gap-2 hover:text-[#b59a5a] transition-colors cursor-pointer" onClick={() => handleNavPage('packages')}>
+                    <span className="text-[#b59a5a] text-xs">›</span>
+                    <span>Packages</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="pt-2 border-t border-dashed border-neutral-800">
+                <h3 className="font-['Playfair_Display'] text-xl text-[#b59a5a] font-normal mb-3">
+                  Contact Information
+                </h3>
+                <div className="space-y-2 text-xs text-neutral-300">
+                  <div className="flex items-center gap-2 font-bold text-white mb-1">
+                    <span className="material-symbols-outlined text-sm text-[#b59a5a]">storefront</span>
+                    <span>DreamLenz Studio</span>
+                  </div>
+                  <p className="flex items-center gap-2 text-neutral-400">
+                    <span className="material-symbols-outlined text-xs text-[#b59a5a]">call</span>
+                    <span>+91 63806 97758</span>
+                  </p>
+                  <p className="flex items-center gap-2 text-neutral-400">
+                    <span className="material-symbols-outlined text-xs text-[#b59a5a]">call</span>
+                    <span>+91 96559 88397</span>
+                  </p>
+                  <p className="flex items-start gap-2 text-neutral-400 leading-tight pt-1">
+                    <span className="material-symbols-outlined text-xs text-[#b59a5a] mt-0.5">location_on</span>
+                    <span>Main Road, Kattumavadi, Tamil Nadu 614630</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Column 4: Contact Information (Branches) */}
+            <div className="space-y-6">
+              <div>
+                <h3 className="font-['Playfair_Display'] text-xl text-[#b59a5a] font-normal mb-4 pb-2 border-b border-neutral-800">
+                  Contact Information
+                </h3>
+
+                <div className="space-y-2 text-xs text-neutral-300 mb-6">
+                  <div className="flex items-center gap-2 font-bold text-white mb-1">
+                    <span className="material-symbols-outlined text-sm text-[#b59a5a]">storefront</span>
+                    <span>DreamLenz (Kattumavadi)</span>
+                  </div>
+                  <p className="flex items-center gap-2 text-neutral-400">
+                    <span className="material-symbols-outlined text-xs text-[#b59a5a]">call</span>
+                    <span>+91 63806 97758</span>
+                  </p>
+                  <p className="flex items-center gap-2 text-neutral-400">
+                    <span className="material-symbols-outlined text-xs text-[#b59a5a]">call</span>
+                    <span>+91 96559 88397</span>
+                  </p>
+                  <p className="flex items-start gap-2 text-neutral-400 leading-tight pt-1">
+                    <span className="material-symbols-outlined text-xs text-[#b59a5a] mt-0.5">location_on</span>
+                    <span>Kattumavadi East, Pudukkottai District, Tamil Nadu</span>
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
+        </div>
+
+        {/* Bottom Sub-Footer Bar */}
+        <div className="border-t border-neutral-800 py-4 text-center text-xs text-[#b59a5a] bg-[#0a0a0a]">
+          Design & Developed by Unique interface
         </div>
       </footer>
 
@@ -460,10 +1158,14 @@ export const PhotographyStudio: React.FC = () => {
         onClose={() => setIsAdminOpen(false)}
         portfolio={portfolio}
         services={services}
+        blogPosts={blogPosts}
+        inquiries={inquiries}
         onAddPhoto={addPhoto}
         onUpdatePhoto={updatePhoto}
         onDeletePhoto={deletePhoto}
         onUpdateServiceCover={updateServiceCover}
+        onUpdateBlogPostCover={updateBlogPostCover}
+        onDeleteInquiry={removeInquiry}
         onResetAll={resetAll}
       />
 

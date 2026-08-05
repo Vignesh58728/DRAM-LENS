@@ -18,6 +18,51 @@ export interface ServiceItem {
   imageUrl?: string;
 }
 
+export interface BlogPostItem {
+  id: string;
+  title: string;
+  description: string;
+  imageUrl?: string;
+  readMoreUrl?: string;
+}
+
+export interface InquiryItem {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  service: string;
+  eventDate: string;
+  message: string;
+  consent: boolean;
+  createdAt: number;
+}
+
+export const INITIAL_BLOG_POSTS: BlogPostItem[] = [
+  {
+    id: 'b1',
+    title: "Preserving Family Memories That Last Forever",
+    description: "Family is the most beautiful part of life, filled with love, emotions, laughter, and unforgettable memories. As children grow, family bonds evolve, and those precious moments become memories that we want to cherish forever. Professional photography helps preserve these emotions and creates timeless photographs that can be enjoyed by future generations.",
+    imageUrl: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=800&q=80',
+    readMoreUrl: '#contact'
+  },
+  {
+    id: 'b2',
+    title: "Anusha & Ram's Engagement Photography at The Residency Towers - A Grand Celebration Captured by DreamLenz",
+    description: "Engagement ceremonies are filled with excitement, emotion, and beautiful first moments as a couple steps into their wedding journey. Recently, DreamLenz Wedding Saga had the privilege of capturing Anusha & Ram's engagement ceremony at the elegant The Residency Towers, T. Nagar, Chennai.",
+    imageUrl: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=800&q=80',
+    readMoreUrl: '#contact'
+  },
+  {
+    id: 'b3',
+    title: "Why Every Family Should Have an Annual Family Portrait Photoshoot",
+    description: "Life moves quickly, but the memories you create with your family deserve to last forever. Every year brings new experiences, milestones, and precious moments that shape your family's story. While smartphones make it easy to capture everyday moments, professional family portraits preserve those memories with timeless beauty and exceptional quality.",
+    imageUrl: 'https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=800&q=80',
+    readMoreUrl: '#contact'
+  }
+];
+
 export const INITIAL_SERVICES: ServiceItem[] = [
   {
     id: 'wedding',
@@ -79,6 +124,8 @@ export const INITIAL_PORTFOLIO: PortfolioItem[] = [];
 
 const STORAGE_KEY_PORTFOLIO = 'dreamlenz_portfolio_photos_v2';
 const STORAGE_KEY_SERVICES = 'dreamlenz_service_photos_v1';
+const STORAGE_KEY_BLOGS = 'dreamlenz_blog_posts_v1';
+const STORAGE_KEY_INQUIRIES = 'dreamlenz_inquiries_v1';
 const STORAGE_KEY_ADMIN_PASS = 'dreamlenz_admin_password_v1';
 const CHANNEL_NAME = 'dreamlenz_photos_sync_channel';
 
@@ -115,6 +162,58 @@ export function getStoredServices(): ServiceItem[] {
   return INITIAL_SERVICES;
 }
 
+export function getStoredBlogPosts(): BlogPostItem[] {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY_BLOGS);
+    if (data) {
+      return JSON.parse(data);
+    }
+  } catch (err) {
+    console.error('Failed to load blog posts from local storage:', err);
+  }
+  return INITIAL_BLOG_POSTS;
+}
+
+export function getStoredInquiries(): InquiryItem[] {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY_INQUIRIES);
+    if (data) {
+      return JSON.parse(data);
+    }
+  } catch (err) {
+    console.error('Failed to load inquiries from local storage:', err);
+  }
+  return [];
+}
+
+export function saveInquiry(inquiry: Omit<InquiryItem, 'id' | 'createdAt'>): InquiryItem {
+  const newItem: InquiryItem = {
+    ...inquiry,
+    id: 'inq_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+    createdAt: Date.now()
+  };
+  const list = getStoredInquiries();
+  const updated = [newItem, ...list];
+  try {
+    localStorage.setItem(STORAGE_KEY_INQUIRIES, JSON.stringify(updated));
+    notifySync();
+  } catch (err) {
+    console.error('Failed to save inquiry:', err);
+  }
+  return newItem;
+}
+
+export function deleteInquiry(id: string): void {
+  const list = getStoredInquiries();
+  const updated = list.filter(i => i.id !== id);
+  try {
+    localStorage.setItem(STORAGE_KEY_INQUIRIES, JSON.stringify(updated));
+    notifySync();
+  } catch (err) {
+    console.error('Failed to delete inquiry:', err);
+  }
+}
+
 export function savePortfolio(items: PortfolioItem[]): void {
   try {
     localStorage.setItem(STORAGE_KEY_PORTFOLIO, JSON.stringify(items));
@@ -130,6 +229,15 @@ export function saveServices(services: ServiceItem[]): void {
     notifySync();
   } catch (err) {
     console.error('Failed to save service photos to local storage:', err);
+  }
+}
+
+export function saveBlogPosts(blogs: BlogPostItem[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEY_BLOGS, JSON.stringify(blogs));
+    notifySync();
+  } catch (err) {
+    console.error('Failed to save blog posts to local storage:', err);
   }
 }
 
@@ -191,6 +299,8 @@ async function processImageUrl(dataUrl?: string, titleName: string = 'photo'): P
 export function usePhotoStore() {
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>(getStoredPortfolio());
   const [services, setServices] = useState<ServiceItem[]>(getStoredServices());
+  const [blogPosts, setBlogPosts] = useState<BlogPostItem[]>(getStoredBlogPosts());
+  const [inquiries, setInquiries] = useState<InquiryItem[]>(getStoredInquiries());
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const loadPhotos = async () => {
@@ -224,6 +334,8 @@ export function usePhotoStore() {
     // LocalStorage Fallback
     setPortfolio(getStoredPortfolio());
     setServices(getStoredServices());
+    setBlogPosts(getStoredBlogPosts());
+    setInquiries(getStoredInquiries());
     setIsLoading(false);
   };
 
@@ -232,7 +344,7 @@ export function usePhotoStore() {
 
     const handleLocalEvent = () => loadPhotos();
     const handleStorageEvent = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY_PORTFOLIO || e.key === STORAGE_KEY_SERVICES) {
+      if (e.key === STORAGE_KEY_PORTFOLIO || e.key === STORAGE_KEY_SERVICES || e.key === STORAGE_KEY_BLOGS || e.key === STORAGE_KEY_INQUIRIES) {
         loadPhotos();
       }
     };
@@ -355,8 +467,28 @@ export function usePhotoStore() {
     saveServices(updated);
   };
 
+  const updateBlogPostCover = (blogId: string, imageUrl: string) => {
+    const updated = blogPosts.map((blog) => (blog.id === blogId ? { ...blog, imageUrl } : blog));
+    setBlogPosts(updated);
+    saveBlogPosts(updated);
+  };
+
+  const addInquiry = (inquiryData: Omit<InquiryItem, 'id' | 'createdAt'>) => {
+    const created = saveInquiry(inquiryData);
+    setInquiries(getStoredInquiries());
+    return created;
+  };
+
+  const removeInquiry = (id: string) => {
+    deleteInquiry(id);
+    setInquiries(getStoredInquiries());
+  };
+
   const resetAll = async () => {
     resetPhotosToDefault();
+    localStorage.removeItem(STORAGE_KEY_BLOGS);
+    localStorage.removeItem(STORAGE_KEY_INQUIRIES);
+    setInquiries([]);
     if (isSupabaseConfigured()) {
       try {
         await supabase.from('portfolio_items').delete().neq('id', '0');
@@ -369,11 +501,16 @@ export function usePhotoStore() {
   return {
     portfolio,
     services,
+    blogPosts,
+    inquiries,
     isLoading,
     addPhoto,
     updatePhoto,
     deletePhoto,
     updateServiceCover,
+    updateBlogPostCover,
+    addInquiry,
+    removeInquiry,
     resetAll
   };
 }
