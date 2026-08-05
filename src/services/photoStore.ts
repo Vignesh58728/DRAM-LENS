@@ -75,73 +75,9 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   }
 ];
 
-export const INITIAL_PORTFOLIO: PortfolioItem[] = [
-  {
-    id: 'p1',
-    category: 'Maternity',
-    title: 'Graceful Expectations',
-    imageUrl: 'https://images.unsplash.com/photo-1555252333-9f8e92e65df9?auto=format&fit=crop&w=800&q=80',
-    gridClass: 'aspect-[3/4] md:col-span-1 md:row-span-2'
-  },
-  {
-    id: 'p2',
-    category: 'Family',
-    title: 'Heritage Legacy',
-    imageUrl: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1200&q=80',
-    gridClass: 'aspect-video md:col-span-2'
-  },
-  {
-    id: 'p3',
-    category: 'Artistic',
-    title: 'The Divine Dance',
-    imageUrl: 'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=1200&q=80',
-    gridClass: 'aspect-video md:col-span-2'
-  },
-  {
-    id: 'p4',
-    category: 'Portrait',
-    title: 'Festival of Lights',
-    imageUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80',
-    gridClass: 'aspect-[3/4] md:col-span-1'
-  },
-  {
-    id: 'p5',
-    category: 'Corporate',
-    title: 'Executive Presence',
-    imageUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80',
-    gridClass: 'aspect-[3/4]'
-  },
-  {
-    id: 'p6',
-    category: 'Branding',
-    title: 'Modern Professional',
-    imageUrl: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
-    gridClass: 'aspect-[3/4]'
-  },
-  {
-    id: 'p7',
-    category: 'Family',
-    title: 'Generations United',
-    imageUrl: 'https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=1200&q=80',
-    gridClass: 'aspect-video md:col-span-2'
-  },
-  {
-    id: 'p8',
-    category: 'Kids',
-    title: 'Garden Whimsy',
-    imageUrl: 'https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&w=800&q=80',
-    gridClass: 'aspect-[3/4] md:col-span-1'
-  },
-  {
-    id: 'p9',
-    category: 'Artistic',
-    title: 'Fluid Motion',
-    imageUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80',
-    gridClass: 'aspect-[3/4]'
-  }
-];
+export const INITIAL_PORTFOLIO: PortfolioItem[] = [];
 
-const STORAGE_KEY_PORTFOLIO = 'dreamlenz_portfolio_photos_v1';
+const STORAGE_KEY_PORTFOLIO = 'dreamlenz_portfolio_photos_v2';
 const STORAGE_KEY_SERVICES = 'dreamlenz_service_photos_v1';
 const STORAGE_KEY_ADMIN_PASS = 'dreamlenz_admin_password_v1';
 const CHANNEL_NAME = 'dreamlenz_photos_sync_channel';
