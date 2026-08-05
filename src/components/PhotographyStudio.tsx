@@ -144,7 +144,7 @@ export const PhotographyStudio: React.FC = () => {
                 <span className="text-primary-fixed">Capturing the Essence of Soul</span>
               </h1>
               <p className="font-body-lg text-body-lg text-white/80 mb-10 max-w-lg leading-relaxed">
-                ஒவ்வொரு கணத்தையும் கலையாக மாற்றும் தொழில்முறை புகைப்படம். உயர்தர எடிட்டோரியல் போர்ட்ரெய்ட்டுகள், சினிமா பாணி திருமண கதைகள் மற்றும் வணிக ரீதியிலான புகைப்பட அமைப்புகளில் நாங்கள் நிபுணத்துவம் பெற்றவர்கள்.
+                Professional photography that transforms every moment into art. We specialize in high-end editorial portraits, cinematic wedding stories, and commercial photography setups.
               </p>
               <div className="flex flex-wrap gap-4">
                 <a href="#services" className="bg-primary-container text-on-primary-container px-8 py-4 font-label-lg uppercase tracking-widest hover:brightness-110 transition-all inline-block rounded font-bold">
