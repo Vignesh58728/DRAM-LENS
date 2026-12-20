@@ -5,6 +5,7 @@
     <link rel="icon" type="image/png" href="/images/dreamlenz_logo.png" />
     <link rel="apple-touch-icon" href="/images/dreamlenz_logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#725c22" />
     <meta name="description" content="DreamLenz | Professional Photography Studio based in Kattumavadi" />
     <title>DreamLenz | Professional Photography Studio</title>
     <!-- Tailwind CDN -->
@@ -114,6 +115,9 @@
       }
     </script>
     <style>
+      html, body {
+        overflow-x: hidden;
+      }
       .material-symbols-outlined {
         font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
       }
@@ -122,6 +126,13 @@
       }
       .fade-in-up {
         animation: fadeInUp 1s ease-out forwards;
+      }
+      .animate-fadeIn {
+        animation: fadeIn 0.25s ease-out forwards;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
       }
       @keyframes fadeInUp {
         from { opacity: 0; transform: translateY(20px); }

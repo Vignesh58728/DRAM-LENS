@@ -6,12 +6,16 @@ export const PhotographyStudio: React.FC = () => {
   const [activePage, setActivePage] = useState<'home' | 'packages' | 'product' | 'album-design' | 'frames'>('home');
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [isServicesDropdownOpen, setIsServicesDropdownOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileServicesOpen, setIsMobileServicesOpen] = useState(false);
   const activePortfolioFilter = 'All';
   const [isAdminOpen, setIsAdminOpen] = useState<boolean>(false);
   const [lightboxImage, setLightboxImage] = useState<PortfolioItem | null>(null);
 
   const handleNavPage = (page: 'home' | 'packages' | 'product' | 'album-design' | 'frames') => {
     setActivePage(page);
+    setIsMobileMenuOpen(false);
+    setIsMobileServicesOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -239,11 +243,128 @@ export const PhotographyStudio: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            <a href="#contact" className="bg-primary text-on-primary px-6 py-2 uppercase font-label-lg tracking-widest transition-all hover:bg-primary/90 scale-95 hover:scale-100 duration-200 ease-in-out rounded hidden sm:inline-block">
+            <a
+              href="#contact"
+              onClick={() => setActivePage('home')}
+              className="bg-primary text-on-primary px-6 py-2 uppercase font-label-lg tracking-widest transition-all hover:bg-primary/90 scale-95 hover:scale-100 duration-200 ease-in-out rounded hidden sm:inline-block"
+            >
               Contact
             </a>
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              className="md:hidden p-2 rounded-lg text-on-surface-variant dark:text-surface-variant hover:text-primary hover:bg-primary/10 transition-colors"
+              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isMobileMenuOpen}
+            >
+              <span className="material-symbols-outlined text-2xl">
+                {isMobileMenuOpen ? 'close' : 'menu'}
+              </span>
+            </button>
           </div>
         </div>
+
+        {/* Mobile Navigation Drawer */}
+        {isMobileMenuOpen && (
+          <div className="md:hidden border-t border-outline-variant dark:border-secondary bg-surface-container-lowest dark:bg-inverse-surface px-margin-mobile py-4 space-y-2 animate-fadeIn">
+            <button
+              onClick={() => handleNavPage('home')}
+              className={`w-full text-left px-3 py-2.5 rounded-lg font-label-lg text-xs uppercase tracking-widest transition-colors ${
+                activePage === 'home'
+                  ? 'bg-primary/10 text-primary font-bold'
+                  : 'text-on-surface-variant dark:text-surface-variant hover:bg-primary/5 hover:text-primary'
+              }`}
+            >
+              Home
+            </button>
+
+            <div>
+              <button
+                type="button"
+                onClick={() => setIsMobileServicesOpen((prev) => !prev)}
+                className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg font-label-lg text-xs uppercase tracking-widest text-on-surface-variant dark:text-surface-variant hover:bg-primary/5 hover:text-primary transition-colors"
+              >
+                <span>Services</span>
+                <span className={`material-symbols-outlined text-base transition-transform duration-200 ${isMobileServicesOpen ? 'rotate-180' : ''}`}>
+                  expand_more
+                </span>
+              </button>
+              {isMobileServicesOpen && (
+                <div className="pl-4 pr-2 py-1 space-y-1 border-l-2 border-primary/30 ml-3 mt-1">
+                  {services.map((service) => (
+                    <button
+                      key={service.id}
+                      onClick={() => {
+                        handleNavPage('home');
+                        handleServiceClick(service.id);
+                      }}
+                      className="w-full text-left px-3 py-2 rounded text-xs font-label-lg tracking-wider text-on-surface-variant dark:text-surface-variant hover:bg-primary/10 hover:text-primary transition-colors"
+                    >
+                      {service.title}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <button
+              onClick={() => handleNavPage('packages')}
+              className={`w-full text-left px-3 py-2.5 rounded-lg font-label-lg text-xs uppercase tracking-widest transition-colors ${
+                activePage === 'packages'
+                  ? 'bg-primary/10 text-primary font-bold'
+                  : 'text-on-surface-variant dark:text-surface-variant hover:bg-primary/5 hover:text-primary'
+              }`}
+            >
+              Packages
+            </button>
+
+            <button
+              onClick={() => handleNavPage('product')}
+              className={`w-full text-left px-3 py-2.5 rounded-lg font-label-lg text-xs uppercase tracking-widest transition-colors ${
+                activePage === 'product'
+                  ? 'bg-primary/10 text-primary font-bold'
+                  : 'text-on-surface-variant dark:text-surface-variant hover:bg-primary/5 hover:text-primary'
+              }`}
+            >
+              Our Product
+            </button>
+
+            <button
+              onClick={() => handleNavPage('album-design')}
+              className={`w-full text-left px-3 py-2.5 rounded-lg font-label-lg text-xs uppercase tracking-widest transition-colors ${
+                activePage === 'album-design'
+                  ? 'bg-primary/10 text-primary font-bold'
+                  : 'text-on-surface-variant dark:text-surface-variant hover:bg-primary/5 hover:text-primary'
+              }`}
+            >
+              Album Design
+            </button>
+
+            <button
+              onClick={() => handleNavPage('frames')}
+              className={`w-full text-left px-3 py-2.5 rounded-lg font-label-lg text-xs uppercase tracking-widest transition-colors ${
+                activePage === 'frames'
+                  ? 'bg-primary/10 text-primary font-bold'
+                  : 'text-on-surface-variant dark:text-surface-variant hover:bg-primary/5 hover:text-primary'
+              }`}
+            >
+              Frames
+            </button>
+
+            <div className="pt-2">
+              <a
+                href="#contact"
+                onClick={() => {
+                  setActivePage('home');
+                  setIsMobileMenuOpen(false);
+                }}
+                className="block w-full text-center bg-primary text-on-primary px-6 py-2.5 uppercase font-label-lg text-xs tracking-widest rounded hover:bg-primary/90 transition-colors"
+              >
+                Contact
+              </a>
+            </div>
+          </div>
+        )}
       </nav>
 
       {activePage === 'packages' && (
