@@ -19,6 +19,15 @@ export const PhotographyStudio: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const scrollToContact = () => {
+    setActivePage('home');
+    setIsMobileMenuOpen(false);
+    setIsMobileServicesOpen(false);
+    setTimeout(() => {
+      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+    }, 80);
+  };
+
   // Connect to Photo Store with real-time BroadcastChannel sync
   const {
     portfolio,
@@ -242,14 +251,21 @@ export const PhotographyStudio: React.FC = () => {
             </button>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <a
               href="#contact"
-              onClick={() => setActivePage('home')}
+              onClick={scrollToContact}
               className="bg-primary text-on-primary px-6 py-2 uppercase font-label-lg tracking-widest transition-all hover:bg-primary/90 scale-95 hover:scale-100 duration-200 ease-in-out rounded hidden sm:inline-block"
             >
               Contact
             </a>
+            <button
+              type="button"
+              onClick={scrollToContact}
+              className="bg-[#b59a5a] text-white px-3.5 py-2 sm:px-5 uppercase font-label-lg text-[11px] sm:text-xs tracking-widest transition-all hover:bg-[#a38747] rounded shadow-sm"
+            >
+              Book Now
+            </button>
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
@@ -351,13 +367,17 @@ export const PhotographyStudio: React.FC = () => {
               Frames
             </button>
 
-            <div className="pt-2">
+            <div className="pt-2 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={scrollToContact}
+                className="block w-full text-center bg-[#b59a5a] text-white px-6 py-2.5 uppercase font-label-lg text-xs tracking-widest rounded hover:bg-[#a38747] transition-colors shadow-sm"
+              >
+                Book Now
+              </button>
               <a
                 href="#contact"
-                onClick={() => {
-                  setActivePage('home');
-                  setIsMobileMenuOpen(false);
-                }}
+                onClick={scrollToContact}
                 className="block w-full text-center bg-primary text-on-primary px-6 py-2.5 uppercase font-label-lg text-xs tracking-widest rounded hover:bg-primary/90 transition-colors"
               >
                 Contact
