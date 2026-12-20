@@ -68,55 +68,55 @@ export const INITIAL_SERVICES: ServiceItem[] = [
     id: 'wedding',
     title: 'WEDDING SHOOT',
     description: 'Cinematic candid & traditional wedding coverage capturing timeless memories.',
-    imageUrl: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80'
+    imageUrl: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=75'
   },
   {
     id: 'indoor',
     title: 'INDOOR SHOOT',
     description: 'Controlled studio lighting, creative backdrops & modern portrait aesthetics.',
-    imageUrl: 'https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=1200&q=80'
+    imageUrl: 'https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=800&q=75'
   },
   {
     id: 'prewedding',
     title: 'PREWEDDING SHOOT',
     description: 'Romantic couples storytelling at breathtaking outdoor and resort locations.',
-    imageUrl: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=80'
+    imageUrl: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=800&q=75'
   },
   {
     id: 'baby',
     title: 'BABY SHOOT',
     description: 'Cute newborn & milestone portraits crafted with gentle care and soft props.',
-    imageUrl: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=1200&q=80'
+    imageUrl: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=75'
   },
   {
     id: 'videography',
     title: 'VIDEOGRAPHY',
     description: '4K cinematic wedding films, drone aerials & emotional highlight edits.',
-    imageUrl: 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1200&q=80'
+    imageUrl: 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=800&q=75'
   },
   {
     id: 'outdoor',
     title: 'OUTDOOR SHOOT',
     description: 'Golden hour natural lighting amidst scenic nature landscapes & architecture.',
-    imageUrl: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80'
+    imageUrl: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=75'
   },
   {
     id: 'passion',
     title: 'PASSION SHOOT',
     description: 'Editorial fashion portfolios, creative artistic themes & model headshots.',
-    imageUrl: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1200&q=80'
+    imageUrl: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=75'
   },
   {
     id: 'earpiercing',
     title: 'EAR PIERCING SHOOT',
     description: 'Precious traditional family ceremony portraits & candid cultural rituals.',
-    imageUrl: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=1200&q=80'
+    imageUrl: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=800&q=75'
   },
   {
     id: 'birthday',
     title: 'BIRTHDAY SHOOT',
     description: 'Vibrant party celebrations, theme decorations & joyful cake smash memories.',
-    imageUrl: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1200&q=80'
+    imageUrl: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=800&q=75'
   }
 ];
 

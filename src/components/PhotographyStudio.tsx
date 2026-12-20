@@ -3,14 +3,14 @@ import { usePhotoStore, type PortfolioItem } from '../services/photoStore';
 import { AdminPanelModal } from './AdminPanelModal';
 
 export const PhotographyStudio: React.FC = () => {
-  const [activePage, setActivePage] = useState<'home' | 'packages' | 'product'>('home');
+  const [activePage, setActivePage] = useState<'home' | 'packages' | 'product' | 'album-design' | 'frames'>('home');
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [isServicesDropdownOpen, setIsServicesDropdownOpen] = useState(false);
   const activePortfolioFilter = 'All';
   const [isAdminOpen, setIsAdminOpen] = useState<boolean>(false);
   const [lightboxImage, setLightboxImage] = useState<PortfolioItem | null>(null);
 
-  const handleNavPage = (page: 'home' | 'packages' | 'product') => {
+  const handleNavPage = (page: 'home' | 'packages' | 'product' | 'album-design' | 'frames') => {
     setActivePage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -130,13 +130,15 @@ export const PhotographyStudio: React.FC = () => {
     <div className="bg-background text-on-background font-body-md selection:bg-primary-container selection:text-on-primary-container min-h-screen">
       {/* TopNavBar */}
       <nav className="bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-secondary sticky top-0 z-50 backdrop-blur-md bg-opacity-95">
-        <div className="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop py-4 max-w-container-max mx-auto">
+        <div className="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop py-2.5 max-w-container-max mx-auto">
           {/* Logo */}
-          <div className="flex items-center gap-3 cursor-pointer py-1" onClick={() => handleNavPage('home')}>
+          <div className="flex items-center gap-3 cursor-pointer" onClick={() => handleNavPage('home')}>
             <img 
               src="/images/dreamlenz_logo.png" 
               alt="DreamLenz Photography" 
-              className="h-14 md:h-18 w-auto object-contain transition-transform duration-300 hover:scale-105" 
+              decoding="async"
+              fetchPriority="high"
+              className="h-16 sm:h-20 md:h-24 w-auto object-contain transition-transform duration-300 hover:scale-105" 
             />
           </div>
 
@@ -212,6 +214,28 @@ export const PhotographyStudio: React.FC = () => {
             >
               Our Product
             </button>
+
+            <button 
+              onClick={() => handleNavPage('album-design')}
+              className={`font-label-lg text-label-lg uppercase tracking-widest transition-colors pb-1 ${
+                activePage === 'album-design' 
+                  ? 'text-primary dark:text-primary-fixed border-b-2 border-primary font-bold' 
+                  : 'text-on-surface-variant dark:text-surface-variant hover:text-primary'
+              }`}
+            >
+              Album Design
+            </button>
+
+            <button 
+              onClick={() => handleNavPage('frames')}
+              className={`font-label-lg text-label-lg uppercase tracking-widest transition-colors pb-1 ${
+                activePage === 'frames' 
+                  ? 'text-primary dark:text-primary-fixed border-b-2 border-primary font-bold' 
+                  : 'text-on-surface-variant dark:text-surface-variant hover:text-primary'
+              }`}
+            >
+              Frames
+            </button>
           </div>
 
           <div className="flex items-center gap-3">
@@ -243,6 +267,48 @@ export const PhotographyStudio: React.FC = () => {
         </main>
       )}
 
+      {activePage === 'album-design' && (
+        <main className="bg-white min-h-[85vh] flex flex-col items-center justify-center text-center px-6 py-32 animate-fadeIn">
+          <div className="relative mb-8">
+            <div className="w-24 h-24 border-4 border-[#b59a5a]/20 border-t-[#b59a5a] rounded-full animate-spin"></div>
+            <div className="absolute inset-0 flex items-center justify-center text-[#b59a5a]">
+              <span className="material-symbols-outlined text-3xl animate-pulse">auto_stories</span>
+            </div>
+          </div>
+          <h1 className="font-['Playfair_Display'] text-4xl sm:text-5xl text-neutral-800 font-normal mb-4">Album Design</h1>
+          <p className="text-neutral-500 font-body-md text-sm sm:text-base max-w-md mx-auto mb-10 leading-relaxed">
+            Loading DreamLenz Album Design & Custom Layout Showcase...
+          </p>
+          <button 
+            onClick={() => handleNavPage('home')}
+            className="bg-[#b59a5a] text-white hover:bg-[#a38747] px-8 py-3.5 rounded text-xs font-bold uppercase tracking-widest transition-all shadow-md"
+          >
+            Back to Home
+          </button>
+        </main>
+      )}
+
+      {activePage === 'frames' && (
+        <main className="bg-white min-h-[85vh] flex flex-col items-center justify-center text-center px-6 py-32 animate-fadeIn">
+          <div className="relative mb-8">
+            <div className="w-24 h-24 border-4 border-[#b59a5a]/20 border-t-[#b59a5a] rounded-full animate-spin"></div>
+            <div className="absolute inset-0 flex items-center justify-center text-[#b59a5a]">
+              <span className="material-symbols-outlined text-3xl animate-pulse">filter_frames</span>
+            </div>
+          </div>
+          <h1 className="font-['Playfair_Display'] text-4xl sm:text-5xl text-neutral-800 font-normal mb-4">Frames</h1>
+          <p className="text-neutral-500 font-body-md text-sm sm:text-base max-w-md mx-auto mb-10 leading-relaxed">
+            Loading DreamLenz Premium Photo Frames & Wall Art Collection...
+          </p>
+          <button 
+            onClick={() => handleNavPage('home')}
+            className="bg-[#b59a5a] text-white hover:bg-[#a38747] px-8 py-3.5 rounded text-xs font-bold uppercase tracking-widest transition-all shadow-md"
+          >
+            Back to Home
+          </button>
+        </main>
+      )}
+
       {activePage === 'product' && (
         <main className="bg-white min-h-[85vh] flex flex-col items-center justify-center text-center px-6 py-32 animate-fadeIn">
           <div className="relative mb-8">
@@ -264,20 +330,64 @@ export const PhotographyStudio: React.FC = () => {
         </main>
       )}
 
+      {activePage === 'album-design' && (
+        <main className="bg-white min-h-[85vh] flex flex-col items-center justify-center text-center px-6 py-32 animate-fadeIn">
+          <div className="relative mb-8">
+            <div className="w-24 h-24 border-4 border-[#b59a5a]/20 border-t-[#b59a5a] rounded-full animate-spin"></div>
+            <div className="absolute inset-0 flex items-center justify-center text-[#b59a5a]">
+              <span className="material-symbols-outlined text-3xl animate-pulse">auto_stories</span>
+            </div>
+          </div>
+          <h1 className="font-['Playfair_Display'] text-4xl sm:text-5xl text-neutral-800 font-normal mb-4">Album Design</h1>
+          <p className="text-neutral-500 font-body-md text-sm sm:text-base max-w-md mx-auto mb-10 leading-relaxed">
+            Loading DreamLenz Album Design & Custom Layout Showcase...
+          </p>
+          <button 
+            onClick={() => handleNavPage('home')}
+            className="bg-[#b59a5a] text-white hover:bg-[#a38747] px-8 py-3.5 rounded text-xs font-bold uppercase tracking-widest transition-all shadow-md"
+          >
+            Back to Home
+          </button>
+        </main>
+      )}
+
+      {activePage === 'frames' && (
+        <main className="bg-white min-h-[85vh] flex flex-col items-center justify-center text-center px-6 py-32 animate-fadeIn">
+          <div className="relative mb-8">
+            <div className="w-24 h-24 border-4 border-[#b59a5a]/20 border-t-[#b59a5a] rounded-full animate-spin"></div>
+            <div className="absolute inset-0 flex items-center justify-center text-[#b59a5a]">
+              <span className="material-symbols-outlined text-3xl animate-pulse">filter_frames</span>
+            </div>
+          </div>
+          <h1 className="font-['Playfair_Display'] text-4xl sm:text-5xl text-neutral-800 font-normal mb-4">Frames</h1>
+          <p className="text-neutral-500 font-body-md text-sm sm:text-base max-w-md mx-auto mb-10 leading-relaxed">
+            Loading DreamLenz Premium Photo Frames & Wall Art Collection...
+          </p>
+          <button 
+            onClick={() => handleNavPage('home')}
+            className="bg-[#b59a5a] text-white hover:bg-[#a38747] px-8 py-3.5 rounded text-xs font-bold uppercase tracking-widest transition-all shadow-md"
+          >
+            Back to Home
+          </button>
+        </main>
+      )}
+
       {activePage === 'home' && (
         <main>
         {/* Hero Section */}
         <section id="home" className="relative h-[90vh] overflow-hidden flex items-center">
           <div className="absolute inset-0 z-0">
             {heroSlides.map((slide, idx) => (
-              <div
+              <img
                 key={slide.image}
-                className={`absolute inset-0 bg-cover bg-center transition-all duration-1000 ease-in-out ${
+                src={slide.image}
+                alt={slide.title}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                fetchPriority={idx === 0 ? 'high' : 'low'}
+                className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${
                   idx === currentHeroIndex ? 'opacity-100 scale-105 z-0' : 'opacity-0 scale-100 -z-10'
                 }`}
-                style={{
-                  backgroundImage: `url('${slide.image}')`
-                }}
               />
             ))}
             <div className="absolute inset-0 bg-gradient-to-l from-black/80 via-black/40 to-black/20 z-10" />
@@ -369,7 +479,7 @@ export const PhotographyStudio: React.FC = () => {
                     'https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&fit=crop&w=300&q=80'
                   ].map((src, i) => (
                     <div key={i} className="aspect-square overflow-hidden rounded-xs bg-neutral-200">
-                      <img src={src} alt="Wedding thumbnail" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
+                      <img src={src} alt="Wedding thumbnail" loading="lazy" decoding="async" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
                     </div>
                   ))}
                 </div>
@@ -402,7 +512,7 @@ export const PhotographyStudio: React.FC = () => {
                     'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=300&q=80'
                   ].map((src, i) => (
                     <div key={i} className="aspect-square overflow-hidden rounded-xs bg-neutral-200">
-                      <img src={src} alt="Maternity thumbnail" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
+                      <img src={src} alt="Maternity thumbnail" loading="lazy" decoding="async" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
                     </div>
                   ))}
                 </div>
@@ -435,7 +545,7 @@ export const PhotographyStudio: React.FC = () => {
                     'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=300&q=80'
                   ].map((src, i) => (
                     <div key={i} className="aspect-square overflow-hidden rounded-xs bg-neutral-200">
-                      <img src={src} alt="Dance thumbnail" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
+                      <img src={src} alt="Dance thumbnail" loading="lazy" decoding="async" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
                     </div>
                   ))}
                 </div>
@@ -471,7 +581,7 @@ export const PhotographyStudio: React.FC = () => {
                     'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=300&q=80'
                   ].map((src, i) => (
                     <div key={i} className="aspect-square overflow-hidden rounded-xs bg-neutral-200">
-                      <img src={src} alt="Kids thumbnail" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
+                      <img src={src} alt="Kids thumbnail" loading="lazy" decoding="async" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
                     </div>
                   ))}
                 </div>
@@ -504,7 +614,7 @@ export const PhotographyStudio: React.FC = () => {
                     'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=300&q=80'
                   ].map((src, i) => (
                     <div key={i} className="aspect-square overflow-hidden rounded-xs bg-neutral-200">
-                      <img src={src} alt="Alliance thumbnail" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
+                      <img src={src} alt="Alliance thumbnail" loading="lazy" decoding="async" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
                     </div>
                   ))}
                 </div>
@@ -537,7 +647,7 @@ export const PhotographyStudio: React.FC = () => {
                     'https://images.unsplash.com/photo-1573497019236-17f8177b81e8?auto=format&fit=crop&w=300&q=80'
                   ].map((src, i) => (
                     <div key={i} className="aspect-square overflow-hidden rounded-xs bg-neutral-200">
-                      <img src={src} alt="Business thumbnail" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
+                      <img src={src} alt="Business thumbnail" loading="lazy" decoding="async" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
                     </div>
                   ))}
                 </div>
@@ -570,7 +680,7 @@ export const PhotographyStudio: React.FC = () => {
                     'https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&w=300&q=80'
                   ].map((src, i) => (
                     <div key={i} className="aspect-square overflow-hidden rounded-xs bg-neutral-200">
-                      <img src={src} alt="Family thumbnail" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
+                      <img src={src} alt="Family thumbnail" loading="lazy" decoding="async" className="w-full h-full object-cover hover:scale-110 transition-transform duration-300" />
                     </div>
                   ))}
                 </div>
@@ -661,6 +771,8 @@ export const PhotographyStudio: React.FC = () => {
                       <img 
                         src={item.imageUrl} 
                         alt={item.title} 
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out" 
                       />
                     ) : (
@@ -682,20 +794,12 @@ export const PhotographyStudio: React.FC = () => {
               )}
             </div>
 
-            {/* Admin trigger banner */}
+            {/* Explore services CTA */}
             <div className="mt-16 text-center flex flex-col sm:flex-row items-center justify-center gap-4">
               <a href="#services" className="group inline-flex items-center space-x-3 text-primary-fixed font-label-lg text-label-lg uppercase tracking-widest border border-primary/30 px-8 py-4 hover:bg-primary/10 transition-all rounded">
                 <span>Explore Specialized Services</span>
                 <span className="material-symbols-outlined transition-transform group-hover:translate-x-2">arrow_right_alt</span>
               </a>
-
-              <button
-                onClick={() => setIsAdminOpen(true)}
-                className="inline-flex items-center space-x-2 text-amber-400 border border-amber-500/40 bg-amber-500/10 px-6 py-4 hover:bg-amber-500 hover:text-neutral-950 font-bold uppercase text-xs tracking-widest transition-all rounded"
-              >
-                <span className="material-symbols-outlined">add_a_photo</span>
-                <span>Admin: Manage / Add Photos</span>
-              </button>
             </div>
           </div>
         </section>
@@ -720,6 +824,8 @@ export const PhotographyStudio: React.FC = () => {
                       <img 
                         src={blog.imageUrl} 
                         alt={blog.title} 
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
                       />
                     </div>
@@ -971,7 +1077,14 @@ export const PhotographyStudio: React.FC = () => {
             {/* Column 1: Logo & Socials & Copyright */}
             <div className="space-y-6 flex flex-col justify-between">
               <div className="space-y-6">
-                <img src="/images/dreamlenz_logo.png" alt="DreamLenz Photography" className="h-16 w-auto object-contain" />
+                <img
+                  src="/images/dreamlenz_logo.png"
+                  alt="DreamLenz Photography"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-20 w-auto object-contain"
+                  style={{ filter: 'invert(1) hue-rotate(180deg) brightness(1.1)', mixBlendMode: 'screen' }}
+                />
                 
                 {/* Social Icons Bar */}
                 <div className="flex items-center gap-2">
@@ -997,9 +1110,10 @@ export const PhotographyStudio: React.FC = () => {
                 </p>
                 <button
                   onClick={() => setIsAdminOpen(true)}
-                  className="text-[11px] text-amber-500/80 hover:text-amber-400 flex items-center gap-1 font-semibold"
+                  aria-label="Admin Portal"
+                  className="text-[10px] text-[#111111] hover:text-neutral-500 transition-colors cursor-pointer select-none"
                 >
-                  <span className="material-symbols-outlined text-xs">lock</span> Admin Portal Login
+                  Admin
                 </button>
               </div>
             </div>
@@ -1106,7 +1220,7 @@ export const PhotographyStudio: React.FC = () => {
 
         {/* Bottom Sub-Footer Bar */}
         <div className="border-t border-neutral-800 py-4 text-center text-xs text-[#b59a5a] bg-[#0a0a0a]">
-          Design & Developed by Unique interface
+          Design & Developed by ARC PAIR STUDIO
         </div>
       </footer>
 

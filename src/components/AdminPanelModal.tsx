@@ -71,60 +71,93 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     }
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, isEdit: boolean = false) => {
+  const compressImageFile = (file: File, maxDim = 1600, quality = 0.82): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(event.target?.result as string);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressed = canvas.toDataURL('image/webp', quality);
+          resolve(compressed.startsWith('data:image/webp') ? compressed : canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => reject(new Error('Failed to decode image'));
+        img.src = event.target?.result as string;
+      };
+      reader.onerror = () => reject(new Error('Failed to read image file'));
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, isEdit: boolean = false) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 5 * 1024 * 1024) {
-      alert('File size is larger than 5MB. Please choose a smaller image.');
+    if (file.size > 15 * 1024 * 1024) {
+      alert('File size is larger than 15MB. Please choose a smaller image.');
       return;
     }
 
     setIsUploading(true);
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const dataUrl = event.target?.result as string;
+    try {
+      const dataUrl = await compressImageFile(file);
       if (isEdit && editingItem) {
         setEditingItem({ ...editingItem, imageUrl: dataUrl });
       } else {
         setNewImageUrl(dataUrl);
       }
+      showToast('Image compressed & uploaded successfully!');
+    } catch {
+      alert('Failed to process image file.');
+    } finally {
       setIsUploading(false);
-      showToast('Image uploaded successfully!');
-    };
-    reader.onerror = () => {
-      setIsUploading(false);
-      alert('Failed to read image file.');
-    };
-    reader.readAsDataURL(file);
+    }
   };
 
-  const handleServiceFileUpload = (serviceId: string, e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleServiceFileUpload = async (serviceId: string, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const dataUrl = event.target?.result as string;
+    try {
+      const dataUrl = await compressImageFile(file, 1200, 0.8);
       onUpdateServiceCover(serviceId, dataUrl);
       showToast('Service cover photo updated!');
-    };
-    reader.readAsDataURL(file);
+    } catch {
+      alert('Failed to process service cover image.');
+    }
   };
 
-  const handleBlogFileUpload = (blogId: string, e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBlogFileUpload = async (blogId: string, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const dataUrl = event.target?.result as string;
+    try {
+      const dataUrl = await compressImageFile(file, 1000, 0.8);
       if (onUpdateBlogPostCover) {
         onUpdateBlogPostCover(blogId, dataUrl);
         showToast('Blog post photo updated successfully!');
       }
-    };
-    reader.readAsDataURL(file);
+    } catch {
+      alert('Failed to process blog post image.');
+    }
   };
 
   const handleCreatePhoto = (e: React.FormEvent) => {
